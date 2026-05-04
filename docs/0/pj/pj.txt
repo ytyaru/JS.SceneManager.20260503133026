@@ -1,0 +1,18 @@
+install.sh  +x
+package.json
+dist
+    esm
+        bundle.js
+        bundle.min.js
+    browser
+        bundle.js
+        bundle.min.js
+test
+    test.sh     +x
+    scene.js
+build
+    build.sh    +x
+    build.js
+src
+    js
+        scene.js

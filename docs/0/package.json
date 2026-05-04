@@ -1,0 +1,13 @@
+{
+  "name": "scene-manager",
+  "version": "0.1.0",
+  "type": "module",
+  "devDependencies": {
+    "bun-types": "latest",
+    "happy-dom": "^20.9.0"
+  },
+  "scripts": {
+    "build": "bun build/build.js",
+    "test": "bun test"
+  }
+}
