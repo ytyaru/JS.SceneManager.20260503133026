@@ -102,7 +102,21 @@ export class SceneManager {
         if (this.#isBuilt) throw new SceneError("構築(build)後は場面を追加できません。新しく登録するには clear() でリセットしてください。");
         Typer.is(Object, config, 'config');
         Typer.is(String, config.id, 'id');
-        
+        if (config.el !== undefined) Typer.is(HTMLElement, config.el, 'el');
+        if (config.build !== undefined) Typer.is(Function, config.build, 'build');
+        if (config.render !== undefined) Typer.is(Function, config.render, 'render');
+        if (config.setup !== undefined) Typer.is(Function, config.setup, 'setup');
+        if (config.items !== undefined) {
+            Typer.is(Array, config.items, 'items');
+            config.items.forEach((item, idx) => {
+                Typer.is(Object, item, `items[${idx}]`);
+                Typer.is(String, item.id, `items[${idx}].id`);
+                Typer.is(HTMLElement, item.el, `items[${idx}].el`);
+                if (item.build !== undefined) Typer.is(Function, item.build, `items[${idx}].build`);
+                if (item.render !== undefined) Typer.is(Function, item.render, `items[${idx}].render`);
+            });
+        }
+ 
         if (this.#configs.has(config.id)) {
             throw new SceneError(`場面ID "${config.id}" は既に登録されています。一意なIDを指定してください。`);
         }

@@ -100,6 +100,110 @@ describe("SceneManager システム全体テスト", () => {
                         }
                     });
                 });
+                describe("コールバック関数の型チェック", () => {
+                    const invalidValues = [
+                        ["null", null, "Null"],
+                        ["数値", 123, "Number"],
+                        ["文字列", "string", "String"],
+                        ["オブジェクト", {}, "Object"],
+                        ["配列", [], "Array"],
+                    ];
+
+                    const callbackProps = ["build", "render", "setup"];
+
+                    callbackProps.forEach(prop => {
+                        describe(`config.${prop} の型チェック`, () => {
+                            test.each(invalidValues)(`${prop} が %s の場合は TypeError を投げる`, (_, v, act) => {
+                                const config = { id: 'test-scene' };
+                                config[prop] = v;
+                                const expectedMessage = `"${prop}" の型が不正です。期待: Function, 実際: ${act}。`;
+                                
+                                expect(() => SceneManager.add(config)).toThrow(TypeError);
+                                try {
+                                    SceneManager.add(config);
+                                } catch (e) {
+                                    expect(e.message).toBe(expectedMessage);
+                                }
+                            });
+                        });
+                    });
+                });
+                describe("config.items の型チェック", () => {
+                    test.each([
+                        ["null", null, "Null"],
+                        ["数値", 123, "Number"],
+                        ["文字列", "string", "String"],
+                        ["Boolean", true, "Boolean"],
+                        ["純粋なオブジェクト", {}, "Object"],
+                        ["関数", () => {}, "Function"],
+                    ])("items が %s の場合は TypeError を投げる", (_, v, act) => {
+                        const config = { id: 'test-scene', items: v };
+                        const expectedMessage = `"items" の型が不正です。期待: Array, 実際: ${act}。`;
+                        
+                        expect(() => SceneManager.add(config)).toThrow(TypeError);
+                        try {
+                            SceneManager.add(config);
+                        } catch (e) {
+                            expect(e.message).toBe(expectedMessage);
+                        }
+                    });
+
+                    test("items 配列の要素が Object 以外の場合は TypeError を投げる", () => {
+                        const config = { 
+                            id: 'test-scene', 
+                            items: [123] // 要素が Number
+                        };
+                        // items[0] のようにインデックスを含めた名前でチェックすることを期待
+                        const expectedMessage = `"items[0]" の型が不正です。期待: Object, 実際: Number。`;
+                        
+                        expect(() => SceneManager.add(config)).toThrow(TypeError);
+                        try {
+                            SceneManager.add(config);
+                        } catch (e) {
+                            expect(e.message).toBe(expectedMessage);
+                        }
+                    });
+                });
+
+                describe("items 配列内要素のプロパティ型チェック", () => {
+                    const testItem = (prop, value, expectedType, actualType) => {
+                        const item = { id: 'part-1', el: document.createElement('span') };
+                        item[prop] = value;
+                        const config = { id: 'test-scene', items: [item] };
+                        const expectedMessage = `"items[0].${prop}" の型が不正です。期待: ${expectedType}, 実際: ${actualType}。`;
+
+                        expect(() => SceneManager.add(config)).toThrow(TypeError);
+                        try {
+                            SceneManager.add(config);
+                        } catch (e) {
+                            expect(e.message).toBe(expectedMessage);
+                        }
+                    };
+
+                    test("items[0].id が String 以外の場合は TypeError を投げる", () => {
+                        testItem('id', 123, 'String', 'Number');
+                    });
+
+                    test("items[0].el が HTMLElement 以外の場合は TypeError を投げる", () => {
+                        testItem('el', 'not-an-element', 'HTMLElement', 'String');
+                    });
+
+                    test("items[0].build が Function 以外の場合は TypeError を投げる", () => {
+                        testItem('build', {}, 'Function', 'Object');
+                    });
+
+                    test("items[0].render が Function 以外の場合は TypeError を投げる", () => {
+                        testItem('render', [], 'Function', 'Array');
+                    });
+                });
+
+
+
+
+
+
+
+
 
             });
             describe("論理バリデーション (SceneError)", () => {
